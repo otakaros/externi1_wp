@@ -334,7 +334,6 @@ export function About() {
             <span>V aktivním provozu*</span>
           </div>
         </div>
-        <small className="data-note">* Počty budou doplněny podle skutečných projektů.</small>
       </div>
     </section>
   );

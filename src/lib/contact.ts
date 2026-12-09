@@ -27,6 +27,7 @@ export async function sendContact(
   input: unknown,
   endpoint = SITE.formEndpoint,
   transport: typeof fetch = fetch,
+  gotcha = "",
 ) {
   const data = contactSchema.parse(input);
   if (!isFormConfigured(endpoint))
@@ -34,7 +35,12 @@ export async function sendContact(
   const response = await transport(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ ...data, _subject: "Nezávazná poptávka webu", _replyto: data.email }),
+    body: JSON.stringify({
+      ...data,
+      _gotcha: gotcha,
+      _subject: "Nezávazná poptávka webu",
+      _replyto: data.email,
+    }),
     signal: AbortSignal.timeout(15000),
   });
   if (!response.ok)

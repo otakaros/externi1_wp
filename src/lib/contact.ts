@@ -38,6 +38,7 @@ export async function sendContact(
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({
       ...data,
+      consent: "ano",
       _gotcha: gotcha,
       ...(captchaToken ? { "h-captcha-response": captchaToken } : {}),
       _subject: "Nezávazná poptávka webu",
@@ -45,9 +46,26 @@ export async function sendContact(
     }),
     signal: AbortSignal.timeout(15000),
   });
-  if (!response.ok)
+  if (!response.ok) {
+    // Formspree vrací důvod odmítnutí jako JSON { error, errors: [{ field, message, code }] }.
+    let detail = "";
+    try {
+      const body = (await response.json()) as {
+        error?: string;
+        errors?: { field?: string; message?: string; code?: string }[];
+      };
+      detail =
+        body.errors
+          ?.map((e) => [e.field, e.message ?? e.code].filter(Boolean).join(": "))
+          .join("; ") ||
+        body.error ||
+        "";
+    } catch {
+      // odpověď nebyla JSON
+    }
     throw new Error(
-      "Zprávu se nepodařilo odeslat. Zkuste to prosím znovu nebo mi napište e-mailem.",
+      `Zprávu se nepodařilo odeslat. Zkuste to prosím znovu nebo mi napište e-mailem. (Formspree ${response.status}${detail ? `: ${detail}` : ""})`,
     );
+  }
   return true;
 }

@@ -1571,8 +1571,14 @@ textarea::placeholder {
   text-decoration: underline;
 }
 .privacy-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
   width: calc(100% - 40px);
   max-width: 640px;
+  height: fit-content;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
   background: var(--card);
   color: var(--foreground);
   border: 1px solid var(--border);

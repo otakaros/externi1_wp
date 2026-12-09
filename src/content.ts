@@ -3,12 +3,12 @@ export const SITE = {
   title: "Tvorba webu na míru od 5 990 Kč | Provoz 194 Kč ročně",
   description:
     "Levné webové stránky na míru pro živnostníky a firmy. Web s 1–5 stránkami od 5 990 Kč, hotový do 3 dnů. Provoz 194 Kč ročně.",
-  email: "ahoj@mojedomena.cz",
-  phone: "",
-  owner: "Jméno doplníme",
-  ico: "IČO doplníme",
-  domain: "",
-  formEndpoint: "", // Veřejná adresa https://formspree.io/f/VAŠE_ID, nikoliv soukromý API klíč.
+  email: "weblevne@geodrona.cz",
+  phone: "+420 773 654 801",
+  owner: "Ing. Ondřej Nový",
+  ico: "momentálně na volné noze",
+  domain: "https://weblevne.geodrona.cz",
+  formEndpoint: "https://formspree.io/f/mnpvjprn", // Veřejná adresa https://formspree.io/f/VAŠE_ID, nikoliv soukromý API klíč.
   startingOffer: "Levné webové stránky od 5 990 Kč, hotové do 3 dnů.",
   startingDetails: "1–5 stránek · Kontaktní formulář · SSL · Základní SEO",
   hero: "Webové stránky na míru.",

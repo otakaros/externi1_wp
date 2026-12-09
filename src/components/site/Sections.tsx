@@ -327,11 +327,11 @@ export function About() {
           </div>
           <div>
             <strong>{SITE.completedCount}</strong>
-            <span>Realizovaných webů*</span>
+            <span>Realizovaných webů</span>
           </div>
           <div>
             <strong>{SITE.activeCount}</strong>
-            <span>V aktivním provozu*</span>
+            <span>V aktivním provozu</span>
           </div>
         </div>
       </div>

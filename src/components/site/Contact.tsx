@@ -1,7 +1,43 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useCallback, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Clock3, Mail, MessageSquare, Phone, ShieldCheck, X } from "lucide-react";
 import { SITE, WEB_TYPES, PRIVACY } from "../../content";
 import { contactSchema, isFormConfigured, sendContact } from "../../lib/contact";
+
+// hCaptcha – veřejný sitekey (secret je uložený jen ve Formspree).
+const HCAPTCHA_SITEKEY = "ad8658ba-31fa-4f34-b70a-918052605e3c";
+type HCaptchaApi = {
+  render: (el: HTMLElement, opts: { sitekey: string }) => string;
+  getResponse: (id?: string) => string;
+  reset: (id?: string) => void;
+};
+declare global {
+  interface Window {
+    hcaptcha?: HCaptchaApi;
+    __onHCaptchaLoad?: () => void;
+  }
+}
+let hcaptchaLoader: Promise<HCaptchaApi> | null = null;
+function loadHCaptcha(): Promise<HCaptchaApi> {
+  if (window.hcaptcha) return Promise.resolve(window.hcaptcha);
+  if (!hcaptchaLoader) {
+    hcaptchaLoader = new Promise((resolve, reject) => {
+      window.__onHCaptchaLoad = () =>
+        window.hcaptcha ? resolve(window.hcaptcha) : reject(new Error("hCaptcha"));
+      const script = document.createElement("script");
+      script.src =
+        "https://js.hcaptcha.com/1/api.js?render=explicit&hl=cs&onload=__onHCaptchaLoad";
+      script.async = true;
+      script.defer = true;
+      script.onerror = () => {
+        hcaptchaLoader = null;
+        script.remove();
+        reject(new Error("hCaptcha"));
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return hcaptchaLoader;
+}
 export function Contact({
   type,
   onType,
@@ -14,6 +50,24 @@ export function Contact({
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [error, setError] = useState("");
   const [fields, setFields] = useState<Record<string, string>>({});
+  const [captchaFailed, setCaptchaFailed] = useState(false);
+  const captchaWidget = useRef<string | null>(null);
+  const captchaRef = useCallback((el: HTMLDivElement | null) => {
+    if (!el) {
+      captchaWidget.current = null;
+      return;
+    }
+    loadHCaptcha()
+      .then((api) => {
+        if (!el.isConnected || el.childElementCount > 0) return;
+        captchaWidget.current = api.render(el, { sitekey: HCAPTCHA_SITEKEY });
+        setCaptchaFailed(false);
+      })
+      .catch(() => setCaptchaFailed(true));
+  }, []);
+  function resetCaptcha() {
+    if (captchaWidget.current !== null) window.hcaptcha?.reset(captchaWidget.current);
+  }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -26,9 +80,18 @@ export function Contact({
       message: fd.get("message"),
       consent: fd.get("consent") === "on",
     });
-    if (!parsed.success) {
+    const captchaToken =
+      captchaWidget.current !== null
+        ? (window.hcaptcha?.getResponse(captchaWidget.current) ?? "")
+        : "";
+    if (!parsed.success || !captchaToken) {
       const next: Record<string, string> = {};
-      for (const issue of parsed.error.issues) next[String(issue.path[0])] = issue.message;
+      if (!parsed.success)
+        for (const issue of parsed.error.issues) next[String(issue.path[0])] = issue.message;
+      if (!captchaToken)
+        next["captcha"] = captchaFailed
+          ? "Ověření se nepodařilo načíst. Obnovte prosím stránku."
+          : "Potvrďte prosím, že nejste robot.";
       setFields(next);
       setStatus("error");
       setError("Zkontrolujte prosím označená pole.");
@@ -37,10 +100,17 @@ export function Contact({
     setFields({});
     setStatus("sending");
     try {
-      await sendContact(parsed.data, undefined, undefined, String(fd.get("_gotcha") ?? ""));
+      await sendContact(
+        parsed.data,
+        undefined,
+        undefined,
+        String(fd.get("_gotcha") ?? ""),
+        captchaToken,
+      );
       setStatus("success");
       form.reset();
     } catch (err) {
+      resetCaptcha();
       setStatus("error");
       setError(
         err instanceof Error
@@ -239,6 +309,14 @@ export function Contact({
                   {fields["consent"]}
                 </small>
               )}
+              <div style={{ marginTop: 16 }}>
+                <div ref={captchaRef} />
+                {fields["captcha"] && (
+                  <small className="field-error" id="error-captcha" role="alert">
+                    {fields["captcha"]}
+                  </small>
+                )}
+              </div>
               {!isFormConfigured() && (
                 <p className="setup-notice">
                   Formulář čeká na připojení. Zprávy zatím nelze odeslat.

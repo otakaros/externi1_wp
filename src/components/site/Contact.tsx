@@ -37,7 +37,7 @@ export function Contact({
     setFields({});
     setStatus("sending");
     try {
-      await sendContact(parsed.data);
+      await sendContact(parsed.data, undefined, undefined, String(fd.get("_gotcha") ?? ""));
       setStatus("success");
       form.reset();
     } catch (err) {
@@ -211,6 +211,13 @@ export function Contact({
                   {fields["message"]}
                 </small>
               )}
+              <div
+                aria-hidden="true"
+                style={{ position: "absolute", left: "-9999px", width: 1, height: 1, overflow: "hidden" }}
+              >
+                <label htmlFor="_gotcha">Nevyplňujte</label>
+                <input id="_gotcha" name="_gotcha" type="text" tabIndex={-1} autoComplete="off" />
+              </div>
               <div className="consent-row">
                 <input
                   id="consent"

@@ -27,8 +27,8 @@ export const SITE = {
   aboutMore:
     "Ctím férové ceny, jasnou komunikaci a weby, které se dobře ovládají i pro méně technicky zdatné. Vše vám vysvětlím lidsky a bez zbytečných odborných výrazů.",
   response: "Ozvu se vám zpravidla do 24 hodin.",
-  completedCount: "—",
-  activeCount: "—",
+  completedCount: "9+",
+  activeCount: "5+",
 };
 export const NAV = [
   { id: "sluzby", label: "Služby" },

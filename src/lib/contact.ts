@@ -28,6 +28,7 @@ export async function sendContact(
   endpoint = SITE.formEndpoint,
   transport: typeof fetch = fetch,
   gotcha = "",
+  captchaToken = "",
 ) {
   const data = contactSchema.parse(input);
   if (!isFormConfigured(endpoint))
@@ -38,6 +39,7 @@ export async function sendContact(
     body: JSON.stringify({
       ...data,
       _gotcha: gotcha,
+      ...(captchaToken ? { "h-captcha-response": captchaToken } : {}),
       _subject: "Nezávazná poptávka webu",
       _replyto: data.email,
     }),

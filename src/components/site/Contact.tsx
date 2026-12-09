@@ -139,7 +139,6 @@ export function Contact({
             <div>
               <small>Napište mi e-mail</small>
               <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-              <small className="placeholder-note">Ukázková adresa – bude doplněna</small>
             </div>
           </div>
           <div className="contact-detail">
